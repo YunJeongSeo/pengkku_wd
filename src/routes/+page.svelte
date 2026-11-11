@@ -4,6 +4,7 @@
 	import EmblaCarousel, { type EmblaCarouselType } from 'embla-carousel';
 	import ContactPopup from '$lib/ContactPopup.svelte';
 	import NoticePopup from '$lib/NoticePopup.svelte';
+	import ParkingPopup, { isParkingPopupHidden } from '$lib/ParkingPopup.svelte';
 	import GuestbookPopup from '$lib/GuestbookPopup.svelte';
 	import GuestbookViewPopup from '$lib/GuestbookViewPopup.svelte';
 	import { type Msg, fetchMsgs, writeMsgs, deleteMsgs } from '$lib/guestbook';
@@ -22,6 +23,7 @@
 	let gbWriteOpen   = $state(false);
 	let gbViewOpen    = $state(false);
 	let noticeOpen    = $state(true);
+	let parkingOpen   = $state(false);
 	let lbOpen  = $state(false);
 	let lbIdx   = $state(0);
 	let gallShowAll = $state(false);
@@ -46,6 +48,7 @@
 		{ src: '/opt/KakaoTalk_20260830_224846115_16.webp', alt: '웨딩 사진 17' },
 	];
 	let endingEl: HTMLElement | null = null;
+	let locEl: HTMLElement | null = null;
 	let endingRevealed = $state(false);
 	let bgmEl: HTMLAudioElement | null = null;
 	let bgmPlaying = $state(false);
@@ -161,6 +164,19 @@
 			{ threshold: 0.3 }
 		);
 		if (endingEl) endingObs.observe(endingEl);
+
+		// 오시는 길 섹션 진입 시 주차 안내 팝업 (페이지당 1회)
+		let parkingShown = false;
+		const locObs = new IntersectionObserver(
+			([e]) => {
+				if (!e.isIntersecting || parkingShown) return;
+				parkingShown = true;
+				locObs.disconnect();
+				if (!isParkingPopupHidden()) parkingOpen = true;
+			},
+			{ threshold: 0.25 }
+		);
+		if (locEl) locObs.observe(locEl);
 
 		// 카카오 지도 퍼가기
 		const mapEl = document.getElementById('daumRoughmapContainer1781581063326');
@@ -408,7 +424,7 @@
 <!-- ═══════════════════════════════════════════════════════════
      5. 예식장 위치
 ═══════════════════════════════════════════════════════════ -->
-<section class="sec loc-sec">
+<section class="sec loc-sec" bind:this={locEl}>
 
 	<!-- 헤더 -->
 	<div class="inv-header fi">
@@ -739,6 +755,7 @@
 <div class="toast" class:show={toastOn}>{toastMsg}</div>
 
 <NoticePopup bind:open={noticeOpen} />
+<ParkingPopup bind:open={parkingOpen} />
 <ContactPopup bind:open={contactOpen} />
 <GuestbookPopup bind:open={gbWriteOpen} onSubmit={addMsg} />
 <GuestbookViewPopup bind:open={gbViewOpen} {msgs} loading={gbLoading} onDelete={deleteMsg} />
