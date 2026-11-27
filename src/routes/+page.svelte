@@ -61,6 +61,8 @@
 	const COVER_SRC  = '/opt/cover_img.webp';
 	const ENDING_SRC = '/opt/ending_img.webp';
 	const BGM_SRC    = '/bgm.mp3'; // ← static/bgm.mp3 파일을 추가하세요
+	const TEASER_SRC    = '/teaser.mp4';
+	const TEASER_POSTER = '/opt/teaser_poster.webp';
 	// 신랑/신부 프로필
 	const GROOM_SRC = 'https://picsum.photos/seed/groom/300/400';
 	const BRIDE_SRC = 'https://picsum.photos/seed/bride/300/400';
@@ -238,6 +240,10 @@
 		if (!bgmEl) return;
 		if (bgmPlaying) { bgmEl.pause(); bgmPlaying = false; }
 		else { bgmEl.play(); bgmPlaying = true; }
+	}
+	// 티저 영상 재생 시 BGM 일시정지 (영상 종료 후 자동 재개하지 않음)
+	function pauseBgmForVideo() {
+		if (bgmEl && bgmPlaying) { bgmEl.pause(); bgmPlaying = false; }
 	}
 	$effect(() => {
 		const sw = window.innerWidth - document.documentElement.clientWidth;
@@ -505,6 +511,32 @@
 				참석해 주셔서 진심으로 감사드립니다.
 			</p>
 		</div>
+	</div>
+
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     5-2. 식전 영상 티저
+═══════════════════════════════════════════════════════════ -->
+<section class="sec" style="text-align:center">
+
+	<div class="inv-header fi">
+		<span class="lbl">TEASER</span>
+		<p class="ko-title">식전 영상</p>
+	</div>
+
+	<div class="teaser-box fi d1">
+		<!-- svelte-ignore a11y_media_has_caption -->
+		<video
+			class="teaser-video"
+			src={TEASER_SRC}
+			poster={TEASER_POSTER}
+			controls
+			playsinline
+			preload="none"
+			onplay={pauseBgmForVideo}
+		></video>
 	</div>
 
 </section>
@@ -1320,6 +1352,17 @@
 	}
 	.map-render { width: 100%; height: 320px; }
 
+	/* ── 식전 영상 티저 ─────────────────────────────────────── */
+	.teaser-box {
+		width: calc(100% + 4rem);
+		margin-left: -2rem;
+		margin-right: -2rem;
+		aspect-ratio: 16 / 9;
+		background: var(--bg2);
+		overflow: hidden;
+	}
+	.teaser-video { display: block; width: 100%; height: 100%; object-fit: cover; }
+
 	@media (max-width: 370px) {
 		.cover { padding: 28px 18px; }
 		.tl-cover { padding: 28px 40px 28px 18px; }
@@ -1327,5 +1370,6 @@
 		.dday-box { min-width: 0; padding: 10px 16px; }
 		.acc-sec { padding: 24px 1.5rem 60px; }
 		.map-box { width: calc(100% + 3rem); margin-left: -1.5rem; margin-right: -1.5rem; }
+		.teaser-box { width: calc(100% + 3rem); margin-left: -1.5rem; margin-right: -1.5rem; }
 	}
 </style>
